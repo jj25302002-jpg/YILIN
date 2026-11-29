@@ -552,6 +552,7 @@ footer { background: var(--deep); color: var(--on-deep-muted); font-size: .85rem
 <script>
 /* ================= 共用設定：Apps Script 網址與送出方式 ================= */
 // 換了部署網址請改這裡
+window.YILIN_FRONTEND_VERSION = "5.1";
 window.YILIN_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR0CxpSsINECLTyDJrlvqwQXdirZtgxKvnL2pTymLy5VYLz46yvi8PEA1bBVaK26Zwjg/exec";
 
 // fn：code.gs 的函式名稱（submitConsultation／submitHealthCheck）
@@ -576,7 +577,7 @@ window.yilinSend = function (fn, payload) {
         var res;
         try { res = JSON.parse(t); }
         catch (_) { throw new Error("伺服器回應格式不對，請確認 Apps Script 已部署「新版本」且存取權為「所有人」"); }
-        if (!res.ok) throw new Error(res.error || "未知錯誤");
+        if (!res || res.ok !== true) throw new Error(res && res.error || "未確認儲存成功");
         resolve(res);
       })
       .catch(reject);
