@@ -552,7 +552,7 @@ footer { background: var(--deep); color: var(--on-deep-muted); font-size: .85rem
 <script>
 /* ================= 共用設定：Apps Script 網址與送出方式 ================= */
 // 換了部署網址請改這裡
-window.YILIN_SCRIPT_URL = "請替換為新部署的 Apps Script exec 網址";
+window.YILIN_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR0CxpSsINECLTyDJrlvqwQXdirZtgxKvnL2pTymLy5VYLz46yvi8PEA1bBVaK26Zwjg/exec";
 
 // fn：code.gs 的函式名稱（submitConsultation／submitHealthCheck）
 window.yilinSend = function (fn, payload) {
@@ -568,6 +568,7 @@ window.yilinSend = function (fn, payload) {
     }
     // 放在其他網站或本機開啟：POST 到 Apps Script（由 doPost 依 type 分流）
     // 不設定 Content-Type（預設 text/plain），避免 CORS 預檢被擋
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(window.YILIN_SCRIPT_URL)) { reject(new Error("請設定 Web App /exec 網址，不是 Library 網址")); return; }
     var body = Object.assign({ type: fn === "submitHealthCheck" ? "healthcheck" : "booking" }, payload);
     fetch(window.YILIN_SCRIPT_URL, { method: "POST", body: JSON.stringify(body), redirect: "follow" })
       .then(function (r) { return r.text(); })
