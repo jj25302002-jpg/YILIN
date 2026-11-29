@@ -552,7 +552,7 @@ footer { background: var(--deep); color: var(--on-deep-muted); font-size: .85rem
 <script>
 /* ================= 共用設定：Apps Script 網址與送出方式 ================= */
 // 換了部署網址請改這裡
-window.YILIN_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2fGplcJNQlQb2NstHB3E4eaXkjmxdelmsZmgnD3YF1JerfUKt8xsnt59KxBb2S3cKfQ/exec";
+window.YILIN_SCRIPT_URL = "請替換為新部署的 Apps Script exec 網址";
 
 // fn：code.gs 的函式名稱（submitConsultation／submitHealthCheck）
 window.yilinSend = function (fn, payload) {
@@ -561,7 +561,7 @@ window.yilinSend = function (fn, payload) {
       // 由 Apps Script 網址開啟：直接呼叫 code.gs
       google.script.run
         .withSuccessHandler(function (res) {
-          if (res && res.ok === false) reject(new Error(res.error)); else resolve(res);
+          if (!res || res.ok !== true) reject(new Error(res && res.error || "未確認儲存成功")); else resolve(res);
         })
         .withFailureHandler(reject)[fn](payload);
       return;
@@ -941,7 +941,7 @@ window.yilinSend = function (fn, payload) {
   function loadDraft() {
     try { var raw = localStorage.getItem(DRAFT_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
-  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function clearDraft() { clearTimeout(saveTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
   /* ---------- 計分 ---------- */
   function score(answers) {
@@ -1034,7 +1034,7 @@ window.yilinSend = function (fn, payload) {
     box.appendChild(el("h3", null, d.basic.company + "｜永續成熟度自評結果"));
     var ov = el("div", { className: "hc-overall" });
     ov.appendChild(el("b", null, sc.overall !== null ? sc.overall.toFixed(1) : "—"));
-    ov.appendChild(el("span", null, sc.overall !== null ? "／ 5 分，整體約在「" + LEVELS[Math.round(sc.overall)] + "」階段" : "沒有可計分的題目"));
+    ov.appendChild(el("span", null, sc.overall !== null ? "／ 5 分，整體約在「" + ["L1 認知啟動","L2 基礎建置","L3 制度整合","L4 績效管理","L5 策略深化"][Math.min(4, Math.floor(sc.overall))] + "」階段" : "沒有可計分的題目"));
     box.appendChild(ov);
     if (sc.unk || sc.na) box.appendChild(el("p", { className: "hint" }, "不清楚 " + sc.unk + " 題、不適用 " + sc.na + " 題，未列入平均。"));
 
@@ -1145,6 +1145,7 @@ window.yilinSend = function (fn, payload) {
     btn.disabled = true; btn.textContent = "送出中…";
     setStatus("資料傳送中，請稍候…", false);
     var sc = score(d.answers);
+    d.consent = $("hcConsent").checked;
     window.yilinSend("submitHealthCheck", d).then(function () {
       btn.disabled = false; btn.textContent = "送出健檢";
       setStatus("", false);
